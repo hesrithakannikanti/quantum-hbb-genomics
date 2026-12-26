@@ -1,0 +1,3 @@
+pos_1based,ref,alt,depth,alt_reads,vaf,status
+20,A,T,7,4,0.57,PASS
+31,G,A,6,1,0.17,filtered

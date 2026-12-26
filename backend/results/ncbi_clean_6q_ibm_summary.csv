@@ -1,0 +1,4 @@
+Model,Accuracy
+Classical RBF SVM (6 PCA),0.8541666666666666
+Ideal QSVC (6 qubits),1.0
+IBM QSVC (6 qubits),0.6666666666666666

@@ -1,0 +1,15 @@
+# IBM clean 6-qubit QSVC run — handoff
+
+The hardware runner is active in the Codex command session (Python process). Do not launch a duplicate runner.
+
+- Main script: `src/run_clean_6q_ibm_qsvc.py`
+- Live accuracy monitor: `src/monitor_clean_6q_ibm_accuracy.py`
+- Data split: cleaned ClinVar binary labels, grouped by variant name; fixed sample of 48 held-out items.
+- Work: 12,192 test-to-support-vector kernel circuits, 64 shots, submitted in batches of up to 300.
+- Resume state and metered usage: `results/ncbi_clean_6q_ibm_checkpoint.npz`
+- Final outputs when the runner completes: `results/ncbi_clean_6q_ibm_predictions.csv` and `results/ncbi_clean_6q_ibm_summary.csv`.
+- RU cap passed to runner: 6.40; each batch is checked against posted usage before the next submission.
+
+Last observed state: batches 1–16 complete; batch 17 queued. Posted IBM usage: 2.053610 RUs. No final hardware accuracy yet. The live monitor last reported 18/48 complete test rows: IBM 77.78% (14/18), classical same rows 94.44% (17/18). These are partial and may change; compare final 48-item scores only after completion.
+
+To inspect later: check the active command session or run `python src/monitor_clean_6q_ibm_accuracy.py` while the runner is active. If the runner has stopped, rerun the main script with `--submit --max-ru 6.40`; it loads the compatible checkpoint and resumes missing circuits, while refusing to exceed the cap.

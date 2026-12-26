@@ -1,0 +1,78 @@
+ClinVar QML Run Status
+Updated: 2026-12-23 local time
+
+Purpose
+-------
+Continue the cleaned, leakage-safe local comparison in the morning. No IBM
+hardware job should be submitted until the laptop noise simulation and local
+accuracy checks are complete. The user reports about 6.40 RUs remain.
+
+Dataset and split
+-----------------
+- Original source remains untouched: data/clinvar_hbb/ncbi_clinvar_hbb.csv
+- Clean normalized copy: data/clinvar_hbb/ncbi_clinvar_hbb_clean.csv
+- Binary split manifest: data/clinvar_hbb/ncbi_clinvar_hbb_clean_split.csv
+- The clean copy keeps all 1,974 source records. There were no exact duplicate
+  rows or duplicate ClinVar IDs to remove. The model uses 1,362 binary rows;
+  612 Other rows remain in the clean copy.
+- Split is a seeded 5-fold StratifiedGroupKFold using variation_name as group:
+  1,089 train / 273 test, with 0 duplicate-name groups crossing the split.
+- Numeric medians and category vocabularies are fitted on training data only.
+- The source includes missing genomic/consequence fields; numeric values are
+  imputed from the training fold during modeling. Clinical significance,
+  review status, and traits are excluded from model features.
+
+Completed local dry run (ideal statevector simulator; no RUs)
+-------------------------------------------------------------
+Metrics: results/ncbi_hbb_clean_dry_run.csv
+- Classical Logistic Regression: 95.24% accuracy
+- Classical Random Forest: 95.24%
+- Classical RBF SVM, 4 PCA: 86.45%
+- Ideal QSVC, 4 qubits: 86.08%
+- Classical RBF SVM, 6 PCA: 86.45%
+- Ideal QSVC, 6 qubits: 94.51%
+- Classical RBF SVM, 8 PCA: 91.21%
+- Ideal QSVC, 8 qubits: 95.24%
+
+Prior physical IBM pilot (different, pre-cleaned random split; completed)
+------------------------------------------------------------------------
+- 27 IBM batches, 7,872 kernel circuits, 64 shots per circuit.
+- Actual posted usage: 3.401496 RUs. No IBM job remains active.
+- Hardware QSVC accuracy: 68.75% on its 48-item sample.
+- Same-feature classical RBF SVM accuracy: 93.75% on that sample.
+- Read-only kernel audit: MAE 0.2747, RMSE 0.3644, mean hardware-minus-ideal
+  kernel shift -0.2721, correlation 0.9207. Ideal 64-shot sampling alone
+  averaged 95.03% in the local simulation, so device noise/kernel mismatch
+  appears to be the dominant issue.
+- Files: results/ncbi_classical_vs_ibm_qsvc.csv and
+  src/audit_ibm_qsvc_hardware_result.py
+
+Laptop noise simulation (completed; no RU usage)
+------------------------------------------------
+- Uses Qiskit Aer with a noise model built from the current ibm_fez calibration.
+- Six-qubit QSVC, fixed random 48-item sample, 64 shots, 254 support vectors.
+- Completed 12,192 / 12,192 kernel circuits locally.
+- Noisy six-qubit QSVC accuracy: 79.17% on the 48-item sample.
+- Classical RBF SVM (same 6 PCA features, same sample): 85.42%.
+- Full clean-split classical Logistic Regression and Random Forest each scored
+  95.24%; ideal 8-qubit QSVC scored 95.24% on the full 273-item grouped test.
+- Checkpoint: results/ncbi_aer_6q_checkpoint.npz
+- No additional IBM jobs were submitted. The user reports 6.40 RUs remain.
+
+Files to inspect
+----------------
+- src/clean_and_dryrun_clinvar.py — normalized copy, grouped split, local
+  classical, ideal quantum, and local IBM-noise Aer dry runs.
+- src/compare_classical_vs_ibm_qsvc.py — budget-gated IBM QSVC pilot runner.
+- results/ncbi_hbb_clean_dry_run.csv — leakage-safe ideal and noisy local metrics.
+- results/ncbi_classical_vs_ibm_qsvc.csv — measured IBM pilot predictions.
+
+Next steps
+----------
+1. Improve the six-qubit model locally using training-only grouped validation;
+   current noisy Aer score does not beat the same-feature classical model.
+2. Recheck a fresh noise model and repeated seeds before any hardware work.
+3. Do not claim a hardware accuracy advantage from these runs: the prior real
+   IBM pilot and the current noisy Aer dry run both scored below their
+   classical comparators. Physical accuracy cannot be guaranteed from a
+   simulator snapshot because backend calibration changes.
