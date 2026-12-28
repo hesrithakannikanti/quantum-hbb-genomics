@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { ArrowRightIcon, PauseIcon, PlayIcon } from "lucide-react"
 
+import { AccuracyShowcase } from "@/components/accuracy-showcase"
 import type { AppPage } from "@/components/site-header"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -197,6 +198,9 @@ export function DashboardView({ userName, onNavigate }: DashboardViewProps) {
           a local 6-qubit quantum simulator, and real IBM Quantum hardware.
         </p>
       </section>
+
+      {/* Achieved Benchmark Accuracy Showcase (0 -> target count-up) */}
+      <AccuracyShowcase />
 
       {/* Wide Color-Coded Animated Pipeline Flowchart */}
       <Card className="w-full">
@@ -894,7 +898,7 @@ export function DashboardView({ userName, onNavigate }: DashboardViewProps) {
         </CardContent>
       </Card>
 
-      {/* Detailed Step-by-Step Guide Below (zero accuracy metrics) */}
+      {/* Detailed Step-by-Step Guide Below */}
       <section className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
           <h2 className="text-xl font-semibold tracking-tight">

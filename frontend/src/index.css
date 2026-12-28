@@ -226,3 +226,74 @@
     animation: none;
   }
 }
+
+/* Accuracy showcase circular progress ring (adapted from native <progress>) */
+@property --value {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.accuracy-ring-wrapper {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+progress.accuracy-ring {
+  --size: 168px;
+  --thickness: 12px;
+  --track-color: color-mix(in oklch, var(--border) 65%, transparent);
+  --fill-color: var(--primary);
+  --value: 0;
+  width: var(--size);
+  height: var(--size);
+  appearance: none;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--fill-color) calc(var(--value) * 1%),
+    var(--track-color) 0
+  );
+  background-clip: border-area;
+  border: var(--thickness) solid transparent;
+  background-origin: border-box;
+}
+
+progress.accuracy-ring::-webkit-progress-bar {
+  display: none;
+  background: none;
+}
+
+progress.accuracy-ring::-webkit-progress-value {
+  display: none;
+  background: none;
+}
+
+progress.accuracy-ring::-moz-progress-bar {
+  display: none;
+  background: none;
+}
+
+@supports not (background-clip: border-area) {
+  progress.accuracy-ring {
+    mask-image: radial-gradient(
+      transparent calc(50% - var(--thickness)),
+      black calc(50% - var(--thickness) + 0.5px)
+    );
+    border: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  progress.accuracy-ring {
+    forced-color-adjust: none;
+    --fill-color: CanvasText;
+    --track-color: Canvas;
+  }
+}
+
+.accuracy-ring-content {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
